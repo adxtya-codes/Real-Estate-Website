@@ -1,69 +1,83 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireAdmin } from "@/lib/auth-guard";
+import { propertyUpdateSchema, fieldErrorsOf } from "@/lib/validation";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(
-    req: Request,
+    _req: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
     const { id } = await params;
     try {
-        const property = await prisma.property.findUnique({
-            where: { id },
-        });
-
+        const property = await prisma.property.findUnique({ where: { id } });
         if (!property) {
             return NextResponse.json({ error: "Property not found" }, { status: 404 });
         }
-
         return NextResponse.json(property);
     } catch (error) {
+        console.error("[api/properties/:id] GET failed:", error);
         return NextResponse.json({ error: "Failed to fetch property" }, { status: 500 });
     }
 }
 
+/** Admin only. */
 export async function PUT(
     req: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
-    const { id } = await params;
-    const session = await auth();
+    const guard = await requireAdmin();
+    if (!guard.ok) return guard.response;
 
-    if (!session) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const { id } = await params;
+
+    let body: unknown;
+    try {
+        body = await req.json();
+    } catch {
+        return NextResponse.json({ error: "Request body must be valid JSON" }, { status: 400 });
+    }
+
+    const parsed = propertyUpdateSchema.safeParse(body);
+    if (!parsed.success) {
+        return NextResponse.json(
+            { error: "Validation failed", fieldErrors: fieldErrorsOf(parsed.error) },
+            { status: 400 }
+        );
     }
 
     try {
-        const body = await req.json();
-        const property = await prisma.property.update({
-            where: { id },
-            data: body,
-        });
-
+        const existing = await prisma.property.findUnique({ where: { id } });
+        if (!existing) {
+            return NextResponse.json({ error: "Property not found" }, { status: 404 });
+        }
+        const property = await prisma.property.update({ where: { id }, data: parsed.data });
         return NextResponse.json(property);
     } catch (error) {
+        console.error("[api/properties/:id] PUT failed:", error);
         return NextResponse.json({ error: "Failed to update property" }, { status: 500 });
     }
 }
 
+/** Admin only. */
 export async function DELETE(
-    req: Request,
+    _req: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    const guard = await requireAdmin();
+    if (!guard.ok) return guard.response;
+
     const { id } = await params;
-    const session = await auth();
-
-    if (!session) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     try {
-        await prisma.property.delete({
-            where: { id },
-        });
-
+        const existing = await prisma.property.findUnique({ where: { id } });
+        if (!existing) {
+            return NextResponse.json({ error: "Property not found" }, { status: 404 });
+        }
+        await prisma.property.delete({ where: { id } });
         return NextResponse.json({ message: "Property deleted" });
     } catch (error) {
+        console.error("[api/properties/:id] DELETE failed:", error);
         return NextResponse.json({ error: "Failed to delete property" }, { status: 500 });
     }
 }

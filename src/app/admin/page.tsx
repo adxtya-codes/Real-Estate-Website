@@ -9,6 +9,7 @@ import {
     ArrowUpRight,
     ArrowDownRight
 } from "lucide-react";
+import { requireAdminPage } from "@/lib/admin-session";
 
 async function getStats() {
     const propertyCount = await prisma.property.count();
@@ -23,6 +24,8 @@ async function getStats() {
 }
 
 export default async function AdminDashboard() {
+    await requireAdminPage();
+
     const stats = await getStats();
 
     const statCards = [

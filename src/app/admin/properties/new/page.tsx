@@ -1,6 +1,9 @@
 import PropertyForm from "@/components/admin/PropertyForm";
+import { requireAdminPage } from "@/lib/admin-session";
 
-export default function NewPropertyPage() {
+export default async function NewPropertyPage() {
+    await requireAdminPage();
+
     return (
         <div className="space-y-10">
             <div>

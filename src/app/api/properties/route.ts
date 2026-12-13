@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { auth } from "@/auth";
+import { requireAdmin } from "@/lib/auth-guard";
+import { propertyInputSchema, fieldErrorsOf } from "@/lib/validation";
 
+export const dynamic = "force-dynamic";
+
+/** Public: the listings the marketing site reads. */
 export async function GET() {
     try {
         const properties = await prisma.property.findMany({
@@ -9,41 +13,36 @@ export async function GET() {
         });
         return NextResponse.json(properties);
     } catch (error) {
+        console.error("[api/properties] GET failed:", error);
         return NextResponse.json({ error: "Failed to fetch properties" }, { status: 500 });
     }
 }
 
+/** Admin only. */
 export async function POST(req: Request) {
-    const session = await auth();
+    const guard = await requireAdmin();
+    if (!guard.ok) return guard.response;
 
-    if (!session) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    let body: unknown;
+    try {
+        body = await req.json();
+    } catch {
+        return NextResponse.json({ error: "Request body must be valid JSON" }, { status: 400 });
+    }
+
+    const parsed = propertyInputSchema.safeParse(body);
+    if (!parsed.success) {
+        return NextResponse.json(
+            { error: "Validation failed", fieldErrors: fieldErrorsOf(parsed.error) },
+            { status: 400 }
+        );
     }
 
     try {
-        const body = await req.json();
-        const property = await prisma.property.create({
-            data: {
-                title: body.title,
-                description: body.description,
-                price: body.price,
-                location: body.location,
-                city: body.city,
-                type: body.type,
-                bhk: body.bhk,
-                bedrooms: body.bedrooms,
-                bathrooms: body.bathrooms,
-                area: body.area,
-                images: body.images,
-                features: body.features,
-                isFeatured: body.isFeatured,
-                status: body.status,
-            },
-        });
-
-        return NextResponse.json(property);
+        const property = await prisma.property.create({ data: parsed.data });
+        return NextResponse.json(property, { status: 201 });
     } catch (error) {
-        console.error(error);
+        console.error("[api/properties] POST failed:", error);
         return NextResponse.json({ error: "Failed to create property" }, { status: 500 });
     }
 }

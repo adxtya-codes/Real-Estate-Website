@@ -11,6 +11,7 @@ import {
     Clock
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { requireAdminPage } from "@/lib/admin-session";
 
 async function getLeads() {
     return await prisma.lead.findMany({
@@ -24,6 +25,8 @@ async function getLeads() {
 }
 
 export default async function AdminLeadsPage() {
+    await requireAdminPage();
+
     const leads = await getLeads();
 
     return (

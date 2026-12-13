@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 
 export const authConfig = {
+    trustHost: true,
     providers: [
         Credentials({
             name: "Credentials",
@@ -15,13 +16,13 @@ export const authConfig = {
                 if (!credentials?.email || !credentials?.password) return null;
 
                 const user = await prisma.user.findUnique({
-                    where: { email: credentials.email as string },
+                    where: { email: String(credentials.email).trim().toLowerCase() },
                 });
 
                 if (!user || !user.password) return null;
 
                 const isPasswordCorrect = await bcrypt.compare(
-                    credentials.password as string,
+                    String(credentials.password),
                     user.password
                 );
 
@@ -40,25 +41,29 @@ export const authConfig = {
         signIn: "/admin/login",
     },
     callbacks: {
+        /**
+         * Route protection for the /admin pages. The API routes do their own
+         * check with requireAdmin() because the middleware matcher skips /api.
+         */
         authorized({ auth, request: { nextUrl } }) {
-            const isLoggedIn = !!auth?.user;
-            const isOnAdmin = nextUrl.pathname.startsWith("/admin");
+            const { pathname } = nextUrl;
+            if (!pathname.startsWith("/admin")) return true;
 
-            if (isOnAdmin) {
-                if (isLoggedIn) return true;
-                return false; // Redirect unauthenticated users to login page
-            }
-            return true;
+            // The sign-in page itself must stay reachable while logged out.
+            if (pathname === "/admin/login") return true;
+
+            const role = (auth?.user as { role?: string } | undefined)?.role;
+            return Boolean(auth?.user) && role === "ADMIN";
         },
         async jwt({ token, user }) {
             if (user) {
-                token.role = (user as any).role;
+                token.role = (user as { role?: string }).role;
             }
             return token;
         },
         async session({ session, token }) {
-            if (token && session.user) {
-                (session.user as any).role = token.role;
+            if (session.user) {
+                (session.user as { role?: string }).role = token.role as string | undefined;
             }
             return session;
         },

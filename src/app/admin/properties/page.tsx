@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import DeletePropertyButton from "@/components/admin/DeletePropertyButton";
+import { requireAdminPage } from "@/lib/admin-session";
 
 async function getProperties() {
     return await prisma.property.findMany({
@@ -22,6 +23,8 @@ async function getProperties() {
 }
 
 export default async function AdminPropertiesPage() {
+    await requireAdminPage();
+
     const properties = await getProperties();
 
     return (

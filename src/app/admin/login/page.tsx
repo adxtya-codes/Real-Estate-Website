@@ -51,7 +51,7 @@ export default function LoginPage() {
                         <KeyRound className="text-brand-gold" size={32} />
                     </div>
                     <h1 className="text-3xl font-poppins font-bold text-white mb-2">Admin Login</h1>
-                    <p className="text-white/60">Manage your premium real estate platform</p>
+                    <p className="text-white/60">Sign in to manage listings and the lead inbox</p>
                 </div>
 
                 <form onSubmit={handleSubmit} className="glass p-8 rounded-[2rem] space-y-6">
