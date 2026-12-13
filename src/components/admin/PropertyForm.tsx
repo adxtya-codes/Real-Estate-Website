@@ -89,7 +89,11 @@ export default function PropertyForm({ initialData }: PropertyFormProps) {
                 router.push("/admin/properties");
                 router.refresh();
             } else {
-                alert("Failed to save property");
+                const payload = await response.json().catch(() => ({}));
+                const detail = payload?.fieldErrors
+                    ? Object.values(payload.fieldErrors as Record<string, string>).join("\n")
+                    : payload?.error;
+                alert(detail ? `Could not save property:\n${detail}` : "Failed to save property");
             }
         } catch (error) {
             console.error(error);

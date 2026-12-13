@@ -12,6 +12,7 @@ interface ImageUploaderProps {
 export default function ImageUploader({ value, onChange }: ImageUploaderProps) {
     const [isDragging, setIsDragging] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [uploadError, setUploadError] = useState("");
     const inputRef = useRef<HTMLInputElement>(null);
 
     const currentImages = value ? value.split(",").map((s) => s.trim()).filter(Boolean) : [];
@@ -21,19 +22,24 @@ export default function ImageUploader({ value, onChange }: ImageUploaderProps) {
         if (validFiles.length === 0) return;
 
         setIsUploading(true);
+        setUploadError("");
         try {
             const formData = new FormData();
             validFiles.forEach((file) => formData.append("files", file));
 
             const res = await fetch("/api/upload", { method: "POST", body: formData });
-            if (!res.ok) throw new Error("Upload failed");
+            const payload = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                setUploadError(payload?.error || "Upload failed. Please try again.");
+                return;
+            }
 
-            const { paths } = await res.json();
+            const { paths } = payload as { paths: string[] };
             const updated = [...currentImages, ...paths];
             onChange(updated.join(","));
         } catch (err) {
             console.error(err);
-            alert("Image upload failed. Please try again.");
+            setUploadError("Upload failed. Check your connection and try again.");
         } finally {
             setIsUploading(false);
         }
@@ -103,7 +109,8 @@ export default function ImageUploader({ value, onChange }: ImageUploaderProps) {
                         </p>
                     )}
                 </div>
-                <p className="text-white/20 text-xs">JPG, PNG, WEBP · Multiple files supported</p>
+                <p className="text-white/20 text-xs">JPG, PNG, WEBP or AVIF · up to 4 MB each · stored in the demo database</p>
+                {uploadError && <p className="text-red-400 text-xs text-center">{uploadError}</p>}
             </div>
 
             {/* Preview Grid */}
