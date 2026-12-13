@@ -1,13 +1,17 @@
 import prisma from "@/lib/prisma";
 
+/**
+ * Server-side data access for the public marketing pages.
+ * Errors are logged and surfaced (an empty list would hide a broken database).
+ */
 export async function getProperties() {
     try {
         return await prisma.property.findMany({
             orderBy: { createdAt: "desc" },
         });
     } catch (error) {
-        console.error("Error fetching properties:", error);
-        return [];
+        console.error("[lib/api/properties] getProperties failed:", error);
+        throw new Error("Could not load listings");
     }
 }
 
@@ -19,8 +23,8 @@ export async function getFeaturedProperties() {
             take: 6,
         });
     } catch (error) {
-        console.error("Error fetching featured properties:", error);
-        return [];
+        console.error("[lib/api/properties] getFeaturedProperties failed:", error);
+        throw new Error("Could not load featured listings");
     }
 }
 
@@ -30,7 +34,7 @@ export async function getPropertyById(id: string) {
             where: { id },
         });
     } catch (error) {
-        console.error("Error fetching property by id:", error);
-        return null;
+        console.error("[lib/api/properties] getPropertyById failed:", error);
+        throw new Error("Could not load property");
     }
 }

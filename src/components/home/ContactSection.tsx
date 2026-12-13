@@ -34,7 +34,7 @@ export default function ContactSection() {
                             </div>
                             <div>
                                 <p className="text-white/50 text-xs font-bold uppercase tracking-widest mb-1">Call Us</p>
-                                <p className="text-white font-bold text-xl">+91 99999 99999</p>
+                                <p className="text-white font-bold text-xl">+91 90000 00000</p>
                             </div>
                         </div>
 
@@ -44,7 +44,7 @@ export default function ContactSection() {
                             </div>
                             <div>
                                 <p className="text-white/50 text-xs font-bold uppercase tracking-widest mb-1">Email Us</p>
-                                <p className="text-white font-bold text-xl">hello@realestateindia.com</p>
+                                <p className="text-white font-bold text-xl">hello@example.com</p>
                             </div>
                         </div>
 

@@ -157,7 +157,7 @@ export default async function PropertyDetailPage({ params }: { params: Promise<{
                                             <Image src="/images/founder.jpg" alt="Agent" width={48} height={48} className="object-cover" />
                                         </div>
                                         <div>
-                                            <p className="text-white font-bold text-sm">Swami Healing</p>
+                                            <p className="text-white font-bold text-sm">Meridian Estates</p>
                                             <p className="text-white/40 text-[10px] uppercase font-bold tracking-widest">Certified Premium Agent</p>
                                         </div>
                                     </div>

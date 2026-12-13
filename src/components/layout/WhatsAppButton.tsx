@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 
 export default function WhatsAppButton() {
-    const phoneNumber = "+918810202799"; // Replace with real number
+    // Demo contact number. Replace with the agency's real number to go live.
+    const phoneNumber = "+919000000000";
     const message = "Hello! I'm interested in viewing some properties.";
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 

@@ -8,6 +8,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { MotionDiv } from "@/components/ui/MotionClient"; // Helper for server components
 
+export const dynamic = "force-dynamic";
+
 export default async function RentPage() {
     const allProperties = await getProperties();
     // In a real app, we'd filter at the DB level, but for now we filter here

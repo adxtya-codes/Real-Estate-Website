@@ -67,8 +67,8 @@ export default function FounderSection() {
                     <div className="flex flex-col sm:flex-row gap-6 pt-4">
                         <Button variant="gold" size="lg">Consult with our Expert</Button>
                         <div className="flex flex-col">
-                            <span className="text-white font-bold font-poppins text-lg">Vikram Malhotra</span>
-                            <span className="text-brand-gold text-sm font-medium">Principal Consultant & Founder</span>
+                            <span className="text-white font-bold font-poppins text-lg">A. Sharma</span>
+                            <span className="text-brand-gold text-sm font-medium">Demo persona, not a real person</span>
                         </div>
                     </div>
                 </motion.div>

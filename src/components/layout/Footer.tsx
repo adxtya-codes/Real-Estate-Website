@@ -60,11 +60,11 @@ export default function Footer() {
                         </li>
                         <li className="flex items-center gap-3">
                             <Phone size={18} className="text-brand-gold shrink-0" />
-                            <span>+91 99999 99999</span>
+                            <span>+91 90000 00000</span>
                         </li>
                         <li className="flex items-center gap-3">
                             <Mail size={18} className="text-brand-gold shrink-0" />
-                            <span>info@realestateindia.com</span>
+                            <span>info@example.com</span>
                         </li>
                     </ul>
                 </div>
