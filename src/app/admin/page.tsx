@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 import {
@@ -78,18 +79,27 @@ export default async function AdminDashboard() {
                 <div className="glass p-8 rounded-[2.5rem]">
                     <h3 className="text-xl font-poppins font-bold text-white mb-6">Quick Actions</h3>
                     <div className="space-y-4">
-                        <button className="w-full bg-white/5 hover:bg-white/10 text-white p-4 rounded-2xl border border-white/5 text-left flex items-center justify-between group transition-all">
-                            <span>Generate Monthly Report</span>
+                        <Link
+                            href="/admin/properties/new"
+                            className="w-full bg-white/5 hover:bg-white/10 text-white p-4 rounded-2xl border border-white/5 text-left flex items-center justify-between group transition-all"
+                        >
+                            <span>Add a listing</span>
                             <ArrowUpRight size={18} className="text-white/20 group-hover:text-brand-gold transition-colors" />
-                        </button>
-                        <button className="w-full bg-white/5 hover:bg-white/10 text-white p-4 rounded-2xl border border-white/5 text-left flex items-center justify-between group transition-all">
-                            <span>Bulk Image Upload</span>
+                        </Link>
+                        <Link
+                            href="/admin/leads"
+                            className="w-full bg-white/5 hover:bg-white/10 text-white p-4 rounded-2xl border border-white/5 text-left flex items-center justify-between group transition-all"
+                        >
+                            <span>Review the lead inbox</span>
                             <ArrowUpRight size={18} className="text-white/20 group-hover:text-brand-gold transition-colors" />
-                        </button>
-                        <button className="w-full bg-white/5 hover:bg-white/10 text-white p-4 rounded-2xl border border-white/5 text-left flex items-center justify-between group transition-all">
-                            <span>Manage Agent Permissions</span>
+                        </Link>
+                        <Link
+                            href="/admin/properties"
+                            className="w-full bg-white/5 hover:bg-white/10 text-white p-4 rounded-2xl border border-white/5 text-left flex items-center justify-between group transition-all"
+                        >
+                            <span>Manage listings</span>
                             <ArrowUpRight size={18} className="text-white/20 group-hover:text-brand-gold transition-colors" />
-                        </button>
+                        </Link>
                     </div>
                 </div>
             </div>
