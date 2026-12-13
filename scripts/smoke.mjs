@@ -43,6 +43,8 @@ async function signIn() {
     const { csrfToken } = await json(csrfRes);
     if (!csrfToken) throw new Error("No CSRF token from /api/auth/csrf");
 
+    const csrfCookies = csrfRes.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+
     const body = new URLSearchParams({
         csrfToken,
         email: ADMIN_EMAIL,
@@ -52,21 +54,28 @@ async function signIn() {
 
     const res = await fetch(`${BASE}/api/auth/callback/credentials`, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Cookie: csrfCookies,
+        },
         body,
         redirect: "manual",
     });
 
-    const cookies = res.headers.getSetCookie
-        ? res.headers.getSetCookie()
-        : [res.headers.get("set-cookie")].filter(Boolean);
+    const location = res.headers.get("location") || "";
+    if (location.includes("error=")) {
+        throw new Error(`Sign-in rejected: ${location}`);
+    }
 
-    const cookie = cookies
-        .map((c) => c.split(";")[0])
-        .filter((c) => c && !c.startsWith("__Host-authjs.csrf") && !c.includes("callback-url"))
-        .join("; ");
+    const all = [
+        ...csrfCookies.split("; "),
+        ...res.headers.getSetCookie().map((c) => c.split(";")[0]),
+    ].filter(Boolean);
 
-    if (!cookie) throw new Error(`Sign-in returned no session cookie (status ${res.status})`);
+    const session = all.find((c) => c.includes("session-token"));
+    if (!session) throw new Error(`Sign-in returned no session cookie (status ${res.status})`);
+
+    const cookie = all.filter((c) => !c.includes("callback-url")).join("; ");
     return cookie;
 }
 
@@ -93,7 +102,10 @@ async function main() {
     const homeRes = await fetch(`${BASE}/`);
     const homeHtml = await homeRes.text();
     check("Homepage renders (200)", homeRes.status === 200, `status ${homeRes.status}`);
-    check("Homepage contains a listing title", first ? homeHtml.includes(first.title) : false);
+    const featuredTitles = (Array.isArray(list) ? list : []).filter((p) => p.isFeatured).map((p) => p.title);
+    check("Homepage renders real seeded listings",
+        featuredTitles.length > 0 && featuredTitles.some((title) => homeHtml.includes(title)),
+        `${featuredTitles.length} featured listing titles checked`);
 
     const propertiesPage = await fetch(`${BASE}/properties`);
     check("Listings page renders (200)", propertiesPage.status === 200, `status ${propertiesPage.status}`);
@@ -177,7 +189,7 @@ async function main() {
     check("POST /api/leads with valid input is accepted (201)", leadRes.status === 201,
         `status ${leadRes.status}`);
 
-    if (leadBody?.id) {
+    if (leadBody?.id && process.env.DATABASE_URL) {
         const prisma = new PrismaClient();
         try {
             const stored = await prisma.lead.findUnique({ where: { id: leadBody.id } });
@@ -185,8 +197,10 @@ async function main() {
         } finally {
             await prisma.$disconnect();
         }
-    } else {
+    } else if (!leadBody?.id) {
         check("Inquiry is persisted in the database", false, "no lead id returned");
+    } else {
+        console.log("  SKIP  direct database check (DATABASE_URL not set)");
     }
 
     // ---- Admin inbox (only with credentials) ----------------------------
