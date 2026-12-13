@@ -1,5 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// Prisma schema for the Real Estate demo app.
+// Datasource: PostgreSQL (Neon / Supabase / any managed Postgres).
 
 generator client {
   provider = "prisma-client-js"
@@ -11,14 +11,18 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+/// Admin accounts that can sign in to /admin. There is no public sign-up:
+/// accounts are created by `prisma/seed.ts` from ADMIN_EMAIL / ADMIN_PASSWORD.
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  password      String
-  role          String    @default("ADMIN")
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  password  String
+  role      String   @default("ADMIN") // ADMIN
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([role])
 }
 
 model Property {
@@ -33,23 +37,40 @@ model Property {
   area        String?
   bathrooms   String?
   bedrooms    String?
-  images      String   // Comma separated URLs
-  features    String   // Comma separated listing
+  images      String // comma-separated image URLs or /api/images/<id> paths
+  features    String // comma-separated feature list
   isFeatured  Boolean  @default(false)
-  status      String   @default("AVAILABLE") // AVAILABLE, SOLD, RENTED
+  status      String   @default("AVAILABLE") // AVAILABLE | SOLD | RENTED
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   leads       Lead[]
+
+  @@index([createdAt])
+  @@index([isFeatured])
+  @@index([city])
 }
 
 model Lead {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   name       String
   email      String
   phone      String
   message    String
-  status     String   @default("NEW") // NEW, CONTACTED, CLOSED
+  status     String    @default("NEW") // NEW | CONTACTED | CLOSED
   propertyId String?
-  property   Property? @relation(fields: [propertyId], references: [id])
-  createdAt  DateTime @default(now())
+  property   Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  createdAt  DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([propertyId])
+}
+
+/// Uploaded listing images. Stored in Postgres so the demo needs no object
+/// store; see the README ("Storage decision") for the production trade-off.
+model Image {
+  id        String   @id @default(cuid())
+  mimeType  String
+  byteSize  Int
+  data      Bytes
+  createdAt DateTime @default(now())
 }
